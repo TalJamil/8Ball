@@ -19,26 +19,26 @@ class Menu:
         self.small_font = pygame.font.SysFont("Arial", 32)
         self.button_color = (30, 100, 50)
         self.hover_color = (60, 180, 90)
-        self.background = pygame.transform.scale(
+        self.background = pygame.transform.smoothscale(
             pygame.image.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "background.jpg")),
             (self.width, self.height)
         )
 
         # כפתורים
         self.buttons = {
-            "New Game": pygame.Rect(self.width // 2 - 120, 200, 240, 70),
-            "Game Rules": pygame.Rect(self.width // 2 - 120, 300, 240, 70),
-            "Easy": pygame.Rect(60, self.height - 240, 180, 60),
-            "Medium": pygame.Rect(60, self.height - 160, 180, 60),
-            "Hard": pygame.Rect(60, self.height - 80, 180, 60),
-            "VS Bot": pygame.Rect(self.width - 240, self.height - 160, 180, 50),
-            "1 VS 1": pygame.Rect(self.width - 240, self.height - 90, 180, 50)
+            "New Game": pygame.Rect(self.width // 2 - 120, 165, 240, 65),
+            "Game Rules": pygame.Rect(self.width // 2 - 120, 245, 240, 65),
+            "Easy": pygame.Rect(20, self.height - 230, 155, 60),
+            "Medium": pygame.Rect(20, self.height - 155, 155, 60),
+            "Hard": pygame.Rect(20, self.height - 80, 155, 60),
+            "VS Bot": pygame.Rect(self.width - 175, self.height - 155, 155, 60),
+            "1 VS 1": pygame.Rect(self.width - 175, self.height - 80, 155, 60)
         }
 
     def draw(self):
         self.screen.blit(self.background, (0, 0))
         title = self.title_font.render("8Ball Pool", True, (255, 255, 255))
-        self.screen.blit(title, title.get_rect(center=(self.width // 2, 100)))
+        self.screen.blit(title, title.get_rect(center=(self.width // 2, 90)))
 
         # תצוגת מצב
         if self.vs_bot:
@@ -46,7 +46,7 @@ class Menu:
         else:
             mode = "Mode: 1 VS 1"
         mode_text = self.small_font.render(mode, True, (255, 255, 0))
-        self.screen.blit(mode_text, mode_text.get_rect(center=(self.width // 2, 420)))
+        self.screen.blit(mode_text, mode_text.get_rect(center=(self.width // 2, 345)))
 
         # ציור כפתורים
         mouse = pygame.mouse.get_pos()

@@ -37,3 +37,7 @@ python program.py
 | `game/Cue.py` | Aiming and shooting |
 | `game/BotPlayer.py` | Computer player |
 | `game/PlayerTracker.py` | Potted and remaining balls |
+
+## Credits
+
+Menu background: photo by Collen McGee, U.S. Army, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grand_Reopening_for_Warrior_Zone_8092925.jpg). Cropped and darkened. Its use does not imply endorsement.
