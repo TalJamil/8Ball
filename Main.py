@@ -38,7 +38,7 @@ def draw_rules_menu(screen):
     ]
 
     overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-    overlay.fill((0, 0, 0, 220))
+    overlay.fill((0, 0, 0, 245))
     screen.blit(overlay, (0, 0))
 
     title = title_font.render("Game Rules", True, (255, 255, 0))
@@ -62,6 +62,7 @@ def main():
     running = True
     game_started = False
     showing_rules = False
+    frozen = None  # תמונת המשחק ברגע העצירה
 
     pause_buttons = {
         "Resume": pygame.Rect(400, 250, 200, 50),
@@ -78,11 +79,17 @@ def main():
                 if showing_rules:
                     showing_rules = False
                     menu.show_rules = False
+                elif game_started and table.game_over:
+                    # המשחק נגמר – חזרה לתפריט
+                    game_started = False
+                    menu = Menu(screen)
                 elif game_started:
                     paused = not paused
+                    table.cue.charging = False
+                    frozen = screen.copy()
 
             if not game_started:
-                if menu.handle_event(event):
+                if not showing_rules and menu.handle_event(event):
                     game_started = True
                     table = Table(screen, is_vs_bot=menu.vs_bot, difficulty=menu.difficulty)
             elif paused:
@@ -104,10 +111,12 @@ def main():
         if not game_started:
             if menu.show_rules or showing_rules:
                 showing_rules = True
+                menu.draw()
                 draw_rules_menu(screen)
             else:
                 menu.draw()
         elif paused:
+            screen.blit(frozen, (0, 0))
             draw_pause_menu(screen, pause_buttons)
         else:
             table.draw()

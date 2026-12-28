@@ -20,7 +20,7 @@ class Menu:
         self.button_color = (30, 100, 50)
         self.hover_color = (60, 180, 90)
         self.background = pygame.transform.scale(
-            pygame.image.load(os.path.join("assets", "background.jpg")),
+            pygame.image.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "background.jpg")),
             (self.width, self.height)
         )
 
@@ -37,19 +37,16 @@ class Menu:
 
     def draw(self):
         self.screen.blit(self.background, (0, 0))
-        title = self.title_font.render("Snooker Game", True, (255, 255, 255))
+        title = self.title_font.render("8Ball Pool", True, (255, 255, 255))
         self.screen.blit(title, title.get_rect(center=(self.width // 2, 100)))
 
         # תצוגת מצב
         if self.vs_bot:
-            bot_text = self.small_font.render("Mode: Playing VS BOT", True, (255, 255, 0))
-            self.screen.blit(bot_text, (self.width - 300, self.height - 290))
-            if self.difficulty:
-                diff = self.small_font.render(f"Selected: {self.difficulty}", True, (255, 255, 255))
-                self.screen.blit(diff, (60, self.height - 290))
+            mode = f"Mode: VS BOT ({self.difficulty})"
         else:
-            vs_text = self.small_font.render("Mode: 1 VS 1", True, (255, 255, 0))
-            self.screen.blit(vs_text, (self.width - 300, self.height - 290))
+            mode = "Mode: 1 VS 1"
+        mode_text = self.small_font.render(mode, True, (255, 255, 0))
+        self.screen.blit(mode_text, mode_text.get_rect(center=(self.width // 2, 420)))
 
         # ציור כפתורים
         mouse = pygame.mouse.get_pos()
@@ -67,12 +64,14 @@ class Menu:
                         self.new_game_selected = True
                     elif text == "VS Bot":
                         self.vs_bot = True
-                        self.selected_difficulty_text = ""
+                        self.difficulty = self.difficulty or "Easy"
+                        self.selected_difficulty_text = self.difficulty
                     elif text == "1 VS 1":
                         self.vs_bot = False
                         self.difficulty = None
                         self.selected_difficulty_text = "1 VS 1"
                     elif text in ["Easy", "Medium", "Hard"]:
+                        self.vs_bot = True  # רמת קושי רלוונטית רק נגד הבוט
                         self.difficulty = text
                         self.selected_difficulty_text = text
                     elif text == "Game Rules":

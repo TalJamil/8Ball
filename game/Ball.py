@@ -1,6 +1,5 @@
 import pygame
 import math
-import time
 from Inteface.Drawable import Drawable
 
 class Ball(Drawable):
@@ -20,8 +19,7 @@ class Ball(Drawable):
         self.is_striped = is_striped
         self.radius = radius
         self.velocity = [0, 0]  # וקטור מהירות
-        self.font = pygame.font.SysFont("Arial", 16, bold=True)
-        self.last_collision = {}  # מניעת התנגשויות כפולות בפריימים עוקבים
+        self.font = pygame.font.SysFont("Arial", 11, bold=True)
 
     def draw(self, screen):
         """מצייר את הכדור עם הצללה, פסים, ומספר"""
@@ -41,11 +39,10 @@ class Ball(Drawable):
         shadow_color = tuple(max(0, c - 50) for c in self.color)
         pygame.draw.circle(screen, shadow_color, (int(self.x + 2), int(self.y + 2)), inner_radius, 1)
 
-        # נקודת אור לבנה קטנה
-        pygame.draw.circle(screen, (255, 255, 255), (int(self.x - 3), int(self.y - 3)), 3)
-
-        # מספר הכדור
-        if self.number >= 0:
+        # מספר הכדור (לכדור הלבן אין מספר)
+        if self.number > 0:
+            # עיגול לבן מאחורי המספר, כדי שיהיה קריא גם על כדורים כהים
+            pygame.draw.circle(screen, (255, 255, 255), (int(self.x), int(self.y)), 7)
             text = self.font.render(str(self.number), True, (0, 0, 0))
             rect = text.get_rect(center=(self.x, self.y))
             screen.blit(text, rect)
@@ -100,14 +97,9 @@ class Ball(Drawable):
             return
 
         # רישום פגיעה ראשונה של הלבן בכדור
-        if table and self.number == 0 and table.first_ball_hit is None and other.number != 0:
-            table.first_ball_hit = other
-
-        key = id(other)
-        now = time.time()
-        if key in self.last_collision and now - self.last_collision[key] < 0.015:
-            return
-        self.last_collision[key] = now
+        # (הלבן יכול להיות כל אחד משני הכדורים בזוג)
+        if table and table.first_ball_hit is None and 0 in (self.number, other.number):
+            table.first_ball_hit = other if self.number == 0 else self
 
         # תיקון חפיפה (שתי הכדורים נהדפים אחורה לפי המרחק)
         push_x = dx / distance * (overlap / 2)
@@ -130,6 +122,10 @@ class Ball(Drawable):
         v1t = self.velocity[0] * tx + self.velocity[1] * ty
         v2n = other.velocity[0] * nx + other.velocity[1] * ny
         v2t = other.velocity[0] * tx + other.velocity[1] * ty
+
+        # הכדורים כבר מתרחקים זה מזה – אין מה להחליף
+        if v1n <= v2n:
+            return
 
         # חילוף מהירויות על הציר הנורמלי בלבד
         v1n_after = v2n

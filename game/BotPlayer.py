@@ -83,6 +83,8 @@ class BotPlayer:
         """חישוב של מסלול אופטימלי עם זווית לכיס"""
         best_shot = self._find_best_shot(cue_ball, balls)
         if not best_shot:
+            # אין מסלול פנוי לכיס – מכה לעבר הכדור הקרוב
+            self._play_medium(cue_ball, balls)
             return
         ball, direction, distance = best_shot
         norm_x, norm_y = direction
@@ -118,6 +120,9 @@ class BotPlayer:
                     continue
 
                 angle_diff = abs(math.atan2(dy_p, dx_p) - math.atan2(dy, dx))
+                angle_diff = min(angle_diff, 2 * math.pi - angle_diff)
+                if angle_diff > math.radians(80):
+                    continue  # אי אפשר להכניס כדור בזווית כזו
                 score = dist + angle_diff * 100
 
                 if score < best_score:

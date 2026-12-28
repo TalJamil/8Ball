@@ -25,23 +25,24 @@ class Cue(Drawable):
         self.power = max(self.min_power, self.power - 1)
 
     def shoot(self):
-        """מבצע את המכה על פי עוצמה וכיוון לעבר העכבר"""
+        """מבצע את המכה על פי עוצמה וכיוון לעבר העכבר. מחזיר האם בוצעה מכה"""
         if not self.charging:
-            return
+            return False
+        self.charging = False
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
         dx = self.cue_ball.x - mouse_x
         dy = self.cue_ball.y - mouse_y
         distance = math.hypot(dx, dy)
         if distance == 0:
-            return
+            return False
 
         norm_x = dx / distance
         norm_y = dy / distance
-        force = self.power * 0.15
+        force = max(self.power, self.min_power) * 0.15
         self.cue_ball.velocity[0] = norm_x * force
         self.cue_ball.velocity[1] = norm_y * force
-        self.charging = False
+        return True
 
     def draw(self, screen, balls):
         """
